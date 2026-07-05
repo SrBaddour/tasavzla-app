@@ -1,0 +1,17 @@
+{
+  "name": "tasavzla",
+  "version": "1.0.0",
+  "description": "Calculadora de tasas BCV / Binance P2P para Venezuela: promedio, nómina y lista de precios",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node --use-system-ca server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  }
+}

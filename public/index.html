@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TasaVzla — BCV · Binance · Promedio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Tasa<span>Vzla</span></h1>
+      <p class="tagline">BCV · Binance P2P · Promedio — actualización automática cada hora</p>
+    </div>
+    <div class="header-right">
+      <span id="updatedAt" class="updated-at">Cargando…</span>
+      <button id="btnRefresh" class="btn btn-outline" title="Actualizar tasas ahora">⟳ Actualizar</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="tasas">💱 Tasas y Calculadora</button>
+    <button class="tab" data-tab="nomina">👷 Nómina</button>
+    <button class="tab" data-tab="precios">📦 Lista de Precios</button>
+    <button class="tab" data-tab="historial">📈 Historial</button>
+  </nav>
+
+  <main>
+    <!-- ============ TASAS ============ -->
+    <section id="tab-tasas" class="tab-panel active">
+      <div class="cards">
+        <div class="card card-bcv">
+          <h3>BCV <small>oficial</small></h3>
+          <div class="rate" id="rateBcv">—</div>
+          <small class="muted" id="bcvDate"></small>
+        </div>
+        <div class="card card-prom">
+          <h3>Promedio <small>(BCV + Binance) ÷ 2</small></h3>
+          <div class="rate" id="ratePromedio">—</div>
+          <small class="muted">Tasa usada para nómina</small>
+        </div>
+        <div class="card card-bin">
+          <h3>Binance P2P <small>USDT/VES</small></h3>
+          <div class="rate" id="rateBinance">—</div>
+          <small class="muted" id="binDetail"></small>
+        </div>
+      </div>
+
+      <div class="brecha-banner" id="brechaBanner">
+        Diferencia Binance vs BCV: <strong id="brechaPct">—</strong>
+      </div>
+
+      <div class="panel">
+        <h2>Calculadora de conversión</h2>
+        <div class="calc-row">
+          <div class="field">
+            <label>Monto</label>
+            <input type="number" id="calcMonto" value="100" min="0" step="any">
+          </div>
+          <div class="field">
+            <label>Dirección</label>
+            <select id="calcDir">
+              <option value="usd2bs">Dólares → Bolívares</option>
+              <option value="bs2usd">Bolívares → Dólares</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-results" id="calcResults"></div>
+      </div>
+    </section>
+
+    <!-- ============ NÓMINA ============ -->
+    <section id="tab-nomina" class="tab-panel">
+      <div class="panel">
+        <h2>Nómina de empleados</h2>
+        <p class="muted">Registra el sueldo en dólares y calcula el pago en bolívares. Los datos se guardan automáticamente.</p>
+        <div class="calc-row">
+          <div class="field"><label>Nombre</label><input type="text" id="empNombre" placeholder="Ej: Juan Pérez"></div>
+          <div class="field"><label>Sueldo (USD)</label><input type="number" id="empSueldo" min="0" step="any" placeholder="Ej: 10"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" id="btnAddEmp">+ Agregar</button></div>
+        </div>
+        <div class="calc-row">
+          <div class="field">
+            <label>Pagar según tasa</label>
+            <select id="nominaTasa">
+              <option value="promedio" selected>Promedio</option>
+              <option value="bcv">BCV</option>
+              <option value="binance">Binance</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tablaNomina">
+            <thead><tr><th>Nombre</th><th class="num">Sueldo USD</th><th class="num">Pago en Bs</th><th></th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th>TOTAL</th><th class="num" id="nominaTotalUsd">—</th><th class="num" id="nominaTotalBs">—</th><th></th></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRECIOS ============ -->
+    <section id="tab-precios" class="tab-panel">
+      <div class="panel">
+        <h2>Lista de precios en bolívares</h2>
+        <p class="muted">Sube un Excel con columnas <strong>Codigo, Nombre, Precio</strong> (en USD). Los precios en Bs se recalculan solos con cada actualización de tasa.</p>
+        <div class="calc-row">
+          <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv">
+          <button class="btn" id="btnUpload">⬆ Subir Excel</button>
+          <button class="btn btn-outline" id="btnExport">⬇ Descargar Excel con precios en Bs</button>
+        </div>
+        <div id="uploadMsg" class="msg"></div>
+        <div class="calc-row">
+          <div class="field grow"><label>Buscar producto</label><input type="text" id="buscarProd" placeholder="Código o nombre…"></div>
+        </div>
+        <div class="table-wrap">
+          <table id="tablaPrecios">
+            <thead>
+              <tr>
+                <th>Código</th><th>Nombre</th>
+                <th class="num">USD</th>
+                <th class="num col-bcv">Bs BCV</th>
+                <th class="num col-prom">Bs Promedio</th>
+                <th class="num col-bin">Bs Binance</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted" id="prodCount"></p>
+      </div>
+    </section>
+
+    <!-- ============ HISTORIAL ============ -->
+    <section id="tab-historial" class="tab-panel">
+      <div class="panel">
+        <h2>Evolución de las tasas</h2>
+        <div class="legend">
+          <span><i class="dot dot-bcv"></i> BCV</span>
+          <span><i class="dot dot-prom"></i> Promedio</span>
+          <span><i class="dot dot-bin"></i> Binance</span>
+        </div>
+        <div id="chart"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Fuentes: <a href="https://www.bcv.org.ve" target="_blank">bcv.org.ve</a> · <a href="https://p2p.binance.com" target="_blank">Binance P2P</a>. Actualización automática cada hora.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

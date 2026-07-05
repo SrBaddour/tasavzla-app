@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tasavzla
+    runtime: node
+    # Importante: Binance bloquea IPs de EE.UU. — usar Frankfurt o Singapur.
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: ACCESS_PASSWORD
+        sync: false
